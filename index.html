@@ -78,6 +78,7 @@
   .panel-inner { padding:clamp(32px,6vw,84px) clamp(24px,5vw,72px); max-width:680px; }
   .panel-inner h2 { font-family:var(--display); font-weight:400; font-size:clamp(22px,2.4vw,32px); line-height:1.1; margin-bottom:.25em; }
   .panel-inner h2.caps { letter-spacing:.15em; text-transform:uppercase; margin-bottom:1.2em; }
+  .panel-inner h2:not(.caps) { text-transform: lowercase; }
   .panel-inner .meta { font-size:14px; margin-bottom:2em; }
   .panel-inner p { font-size:clamp(14px,1.05vw,16px); line-height:1.65; margin-bottom:1em; }
   .panel-inner a { color:inherit; }
@@ -188,10 +189,10 @@ const WORKS = [
    Each branch is as long as its title needs, but never shorter than
    minLength or longer than maxLength; titles that don't fit get "…". */
 const SPINDLE = {
-  minLength: 80,     // shortest branch
-  maxLength: 260,    // longest branch (also capped by the screen size)
-  fontSize: 13,      // title size on computers
-  fontSizePhone: 11, // title size on phones
+  minLength: 90,     // shortest branch
+  maxLength: 300,    // longest branch (also capped by the screen size)
+  fontSize: 15,      // title size on computers
+  fontSizePhone: 12, // title size on phones
   padding: 30,       // extra branch length beyond the title text
 };
 
@@ -240,7 +241,7 @@ function layout() {
   if (!narrow) {
     const R = clamp(Math.min(W, H) * 0.1, 44, 100);
     // room for a branch: ball at 9 o'clock must stay right of the middle, and top/bottom branches on screen
-    const spMax = Math.max(30, Math.min(W * 0.25 - 44, H * 0.5 - 28) - R - 7);
+    const spMax = Math.max(30, Math.min(W * 0.25 - 30, H * 0.5 - 28) - R - 7);
     return { W, H, R, spMax, narrow,
       home: { about: [W * .34, H / 2], work: [W * .66, H / 2] },
       side: { about: [W * .25, H / 2], work: [W * .75, H / 2] },
