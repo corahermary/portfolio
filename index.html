@@ -69,6 +69,13 @@
   .spindle .ball { fill:var(--paper); stroke:var(--ink); stroke-width:1.5; transition:fill .2s; }
   .spindle:hover .ball, .spindle:focus-visible .ball, .spindle.selected .ball { fill:var(--ink); }
   .spindle text { font-family:var(--font); text-anchor:middle; user-select:none; }
+     
+  .spindle.visited .ball { fill: #92908b; }
+     
+  .spindle.selected .ball,
+  .spindle:hover .ball,
+  .spindle:focus-visible .ball { fill: var(--ink); }
+     
   .measure { font-family:var(--font); visibility:hidden; }
 
   /* The content panel (shared by About and Work) */
@@ -86,6 +93,9 @@
   .panel-inner img { width:100%; display:block; }
   .panel-inner .media { margin-bottom:.15em; }
   .panel-inner figcaption { font-size:13px; margin-top:.6em; }
+  .panel-inner .year { margin-bottom: 1em; }
+  .panel-inner .year + figure { margin-top: 1em; }
+  .panel-inner .dimensions { margin-bottom: 1em; }
   .placeholder { aspect-ratio:4/3; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center; font-size:13px; }
 
 /* Back button (appears on About and Work pages) */
@@ -140,10 +150,10 @@ const ABOUT_HTML = `
 `;
 
 const WORKS = [
-  { title: "Mandorla", year: "2026", dimensions: "35.5 x 20 × 5 cm",
+  { title: "Mandorla", year: "2026", dimensions: "35.5 × 20 × 5 cm",
     media: ["velvet over cotton sheet stapled onto wooden frame", "framing nails", "fishing line", "beads skewered on sewing pins", "glass beads strung on cotton thread"],
     images: [ { src: "images/mandorla.JPG", caption: "" },  { src: "images/mandorla_detail.JPG", caption: "" } ] },
-  { title: "Human Kite", year: "2026", dimensions: "132 × 99 × 3 cm (garment)<br>16 × 26 × 16.5 cm (rock)<br>290 cm (fishing line)<br>305 × 132 × 200 cm (installation)",
+  { title: "Human Kite", year: "2026", dimensions: "99 × 132 × 3 cm (garment)<br>16 × 26 × 16.5 cm (rock)<br>290 cm (fishing line)<br>305 × 132 × 200 cm (installation)",
     media: ["garment sewn from cotton sheet", "bamboo pole skeleton", "fishing line", "found ocean rock"],
     images: [ { src: "images/human_kite.JPG", caption: "" } ] },
   { title: "abracadabra", year: "2026", dimensions: "22.5 × 15 × 1.5 cm (wall piece)<br>14 × 9.5 × 3 cm (plinth piece)<br>92 cm (string)<br>165 × 46 × 36 cm (installation)",
@@ -156,12 +166,12 @@ const WORKS = [
     media: ["lemon peel", "butterfly pea powder paint", "fishing line", "glass beads"],
     images: [ { src: "images/lemon_torus.jpeg", caption: "" } ] },*/
   { title: "Binoculars", year: "2026", dimensions: "5.5 × 9 × 13 cm",
-    media: ["pop can covered in velvet", "glass beads skewered on sewing pins", "connecting wire"],
+    media: ["pop cans covered in velvet", "glass beads skewered on sewing pins", "connecting wire"],
     images: [ { src: "images/binoculars.JPG", caption: "" } ] },
   /*{ title: "Winged Pelvis", year: "2026", dimensions: "",
     media: ["dyed eggshell", "beeswax", "air-dry clay", "wire", "nails"],
     images: [ { src: "images/winged_pelvis.jpeg", caption: "" } ] },*/
-  { title: "I 2", year: "2026", dimensions: "18 × 22 × 2 cm",
+  { title: "I 2", year: "2026", dimensions: "22 × 18 × 2 cm",
    media: ["toilet paper pulp papier-mâché on cardboard armature", "dryer lint", "lipstick", "eyeliner", "velvet", "glass beads skewered on sewing pins", "ribbon wall attachment"],
     images: [ { src: "images/I_2_encounter.jpeg", caption: "" }, { src: "images/I_2_front.jpeg", caption: "" }, { src: "images/I_2_back.jpeg", caption: "" } ] },
   /*{ title: "22", year: "2026", dimensions: "",
@@ -279,6 +289,7 @@ const S = {
   panelKind: null,               // 'about' | 'work' | null
   line: 0, edge: 0, panel: 0, content: 0,
   busy: false,
+  visited: new Set(),
 };
 
 // ---------- build SVG ----------
@@ -461,6 +472,7 @@ function render() {
     const g = clamp(S.spin * (1 + (N - 1) * st) - i * st);
     sp.g.style.display = g <= 0 ? "none" : "";
     sp.g.classList.toggle("selected", i === S.sel);
+    sp.g.classList.toggle("visited", S.visited.has(i));
     if (g <= 0) return;
     const th = baseAngle(i) + S.rot, ux = Math.cos(th), uy = Math.sin(th);
     const ge = ease.out(g);
@@ -536,9 +548,13 @@ const figureHTML = (im, title = "") => `<figure>${im.src ? `<img src="${esc(im.s
 const workHTML = w => `<div class="panel-inner">
   <h2>${w.title}</h2>
   ${w.year ? `<p class="meta year">${w.year}</p>` : ""}
+
+  ${(w.images || []).slice(0, 1).map(im => figureHTML(im, w.title)).join("")}
+
   ${w.dimensions ? `<p class="meta dimensions">${w.dimensions}</p>` : ""}
   ${(w.media || []).map(p => `<p class="media">${p}</p>`).join("")}
-  ${(w.images || []).map(im => figureHTML(im, w.title)).join("")}
+
+  ${(w.images || []).slice(1).map(im => figureHTML(im, w.title)).join("")}
 </div>`;
 const aboutHTML = () => `<div class="panel-inner">${ABOUT_HTML}</div>`;
 
@@ -621,6 +637,7 @@ function onSpindle(i) {
       if (S.sel === i) { S.sel = null; return; }           // clicking the open work again closes it
     }
     S.sel = i;
+    S.visited.add(i);
     const delta = normAngle(layout().ballAngle - baseAngle(i) - S.rot);
     const r0 = S.rot;
     await tween(clamp(Math.abs(delta) / Math.PI * 1200, 380, 1200), t => S.rot = r0 + delta * t);
