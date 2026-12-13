@@ -133,7 +133,7 @@ const EMAIL = ["corahermary", "gmail.com"].join("@");
 
 const ABOUT_HTML = `
   <h2 class="caps">About</h2>
-  /*<p>Cora Hermary is a multidisciplinary artist based in Vancouver, currently studying Visual Arts at Emily Carr University of Art + Design. She holds a BA in Cognitive Systems (Philosophy) from the University of British Columbia.</p>*/
+  <!-- <p>Cora Hermary is a multidisciplinary artist based in Vancouver, currently studying Visual Arts at Emily Carr University of Art + Design. She holds a BA in Cognitive Systems (Philosophy) from the University of British Columbia.</p> --!>
   <p>My fascination with invisible relationships and the threshold between the inner and outer guides my approach to art.  My work investigates these relationships through tension, penetration, tactility and ritual.</p>
   <figure><img src="images/baby.jpg" alt="Cora"></figure>
   <p>Contact — <a href="mailto:${EMAIL}">${EMAIL}</a></p>
@@ -167,9 +167,9 @@ const WORKS = [
   /*{ title: "22", year: "2026", dimensions: "",
     media: ["rock", "felt", "air-dry clay", "dyed eggshell", "nail polish", "nails", "embroidery thread", "pastel", "found alphabet board"],
     images: [ { src: "images/22.png", caption: "" } ] },*/
-  { title: "Elixir for a New World", year: "2026", dimensions: "27 × 19 cm (poster)\n5.5 × 3 × 3 cm (bottle)",
-   media: ["colour laser print on uncoated paper", "thrifted perfume bottle", "essential oils (narcissus, sage, & Eastern hemlock)", "apricot kernel oil", "gold leaf"], /*, "cotton sheet over a trash can"*/
-    images: [ { src: "images/combo.png", caption: "" } ] },
+  { title: "Elixir for a New World", year: "2026", dimensions: "27 × 19 cm (poster)<br>5.5 × 3 × 3 cm (bottle)",
+   media: ["colour laser print on uncoated paper", "thrifted perfume bottle", "essential oils (narcissus, sage, & Eastern hemlock)", "gold leaf", "apricot kernel oil", "cotton sheet over a trash can"],
+    images: [ { src: "images/elixir_for_a_new_world.png", caption: "" }, { src: "images/perfume.jpg", caption: "" } ] },
   /*{ title: "Love IV", year: "2026", dimensions: "",
     media: ["powdered anise bread topping", "nonpareil sprinkles", "fleur de sel", "pearl nail polish", "air-dry clay"],
     images: [ { src: "images/love_iv.jpeg", caption: "" } ] },
@@ -201,7 +201,7 @@ const SPINDLE = {
    ===================================================================== */
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const SPEED = REDUCED ? 0.35 : 0.7;   // global time multiplier (raise to slow everything down)
+const SPEED = REDUCED ? 0.18 : 0.4;   // global time multiplier (raise to slow everything down)
 
 // ---------- helpers ----------
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -535,7 +535,8 @@ function render() {
 const figureHTML = (im, title = "") => `<figure>${im.src ? `<img src="${esc(im.src)}" alt="${esc(im.caption || title)}" loading="lazy">` : `<div class="placeholder">image</div>`}${im.caption ? `<figcaption>${im.caption}</figcaption>` : ""}</figure>`;
 const workHTML = w => `<div class="panel-inner">
   <h2>${w.title}</h2>
-  ${[w.year, w.dimensions].some(Boolean) ? `<p class="meta" style="margin-bottom:1.2em">${[w.year, w.dimensions].filter(Boolean).join(" · ")}</p>` : ""}
+  ${w.year ? `<p class="meta year">${w.year}</p>` : ""}
+  ${w.dimensions ? `<p class="meta dimensions">${w.dimensions}</p>` : ""}
   ${(w.media || []).map(p => `<p class="media">${p}</p>`).join("")}
   ${(w.images || []).map(im => figureHTML(im, w.title)).join("")}
 </div>`;
